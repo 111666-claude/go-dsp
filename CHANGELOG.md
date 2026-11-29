@@ -27,6 +27,13 @@ Go 1.27.
   frequency shifter, in cycles per sample at every width, with the phase held
   in cycles so a binary-fraction frequency is exact. `Mixer` implements
   `Processor` and takes a real IF to complex baseband.
+- `dsp.TimeStretcher`: a monophonic phase vocoder that changes a real signal's
+  duration by a factor without changing its pitch. It propagates each FFT
+  bin's phase from the measured instantaneous frequency and uses weighted
+  overlap-add with a periodic Hann window, so the gain is constant at any
+  factor and a factor of one reconstructs the interior to roundoff. It
+  implements `Processor` for chunked input with a `Flush` for the tail, plus a
+  one-shot `Stretch`, over `float32` and `float64`.
 - `riff`: a reader and writer for RIFF containers, formerly the
   `samuelks.com/wave/riff` package. The reader also accepts an RF64 header
   (`Reader.RF64`) and can disregard a wrong container size

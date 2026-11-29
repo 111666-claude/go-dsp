@@ -115,3 +115,35 @@ func ExampleSincInterpolator_At() {
 	// At(20.5) = -0.6611, sine = -0.6613
 	// complex At(20.5) = (-0.7498-0.6611i)
 }
+
+// TimeStretcher lengthens a 440 Hz tone by half without moving its pitch: the
+// output is 1.5 times as many samples, and a Goertzel measurement finds the
+// energy still at 440 Hz rather than an octave up at 880.
+func ExampleNewTimeStretcher() {
+	const rate, n, hop = 48000.0, 2048, 512
+	src := make([]float64, int(rate)) // one second
+	for i := range src {
+		src[i] = math.Sin(2 * math.Pi * 440 * float64(i) / rate)
+	}
+	ts, err := dsp.NewTimeStretcher[float64](rate, n, hop, 1.5)
+	if err != nil {
+		log.Fatal(err)
+	}
+	want := int(math.Round(ts.Factor() * float64(len(src))))
+	dst := make([]float64, want)
+	written := ts.Stretch(dst, src)
+	fmt.Printf("in %d samples, out %d samples\n", len(src), written)
+
+	block := 4096
+	g, err := dsp.NewGoertzel[float64]([]float64{440, 880}, rate, block)
+	if err != nil {
+		log.Fatal(err)
+	}
+	start := (written - block) / 2
+	g.Feed(dst[start : start+block])
+	p := g.Power()
+	fmt.Printf("power ratio 880/440 = %.4f\n", p[1]/p[0])
+	// Output:
+	// in 48000 samples, out 72000 samples
+	// power ratio 880/440 = 0.0003
+}
