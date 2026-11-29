@@ -52,7 +52,10 @@ Go 1.27.
 - `analysis`: measuring a `dsp.Processor[float64, float64]` at a given input
   rate, exactly from its transfer function where it has a real one, and
   analyzing recordings in one pass. `Adapt` measures a filter at any sample
-  width and forwards `RealCoefficients` and `Ratio`.
+  width and forwards `RealCoefficients` and `Ratio`. `OnsetBuilder` adds
+  streaming onset detection from spectral flux, with a local adaptive
+  threshold, an absolute flux floor, a minimum event interval and an optional
+  frequency band, reporting each struck note once at a frame-aligned sample.
 - `plot`: charts over `analysis` results, written as SVG or PNG with no
   dependencies outside the standard library.
 - `cmd/dspviz`: one command line over both analyses, with `filter` and

@@ -232,6 +232,26 @@ func TestBuildersReset(t *testing.T) {
 				return []any{sg, b.PSD()}
 			}
 		}},
+		{"OnsetBuilder", func(t *testing.T) (func(), func() any) {
+			b, err := NewOnsetBuilder(rate, OnsetOptions{
+				STFTOptions: STFTOptions{Size: 256}, MinIntervalSec: 0.01,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return b.Reset, func() any {
+				for _, blk := range unevenBlocks(x) {
+					if err := b.Write(blk); err != nil {
+						t.Fatal(err)
+					}
+				}
+				tr, err := b.Close()
+				if err != nil {
+					t.Fatal(err)
+				}
+				return tr
+			}
+		}},
 		{"PairBuilder", func(t *testing.T) (func(), func() any) {
 			b := NewPairBuilder(0, 1)
 			return b.Reset, func() any {
