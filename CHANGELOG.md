@@ -41,7 +41,10 @@ Go 1.27.
   real or interleaved complex: an integer is scaled by 2^(bits-1), and
   encoding rounds to nearest even, clips and encodes NaN as zero.
 - `ax25`: AX.25/HDLC frame decoding and the CRC-16/X-25 frame check.
-- `dtmf`: DTMF decoding.
+- `dtmf`: DTMF decoding. `Decoder` answers one block at a time;
+  `EventDecoder` drives it over a sliding window across chunks of any length
+  and reports key-press events with start and end samples and a confidence,
+  merging a held key and splitting a repeat after a configurable release.
 - `firpm`: Parks-McClellan equiripple FIR design.
 - `sampleio`: reading WAV, RF64 and headerless captures, including rtl-sdr
   `cu8`, as normalized samples.

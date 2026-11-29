@@ -137,6 +137,21 @@ if key != dtmf.NoKey {
 }
 ```
 
+`dtmf.EventDecoder` runs `Decoder` over a sliding window and turns a stream
+into key-press events — key, start and end samples, and a confidence — merging
+a held key and splitting a repeat after a configurable release. It takes chunks
+of any length.
+
+```go
+ed, err := dtmf.NewStandardEventDecoder[float32](8000, dtmf.EventConfig{
+    MinPressDuration:   200,
+    MinReleaseDuration: 205,
+})
+for _, ev := range append(ed.Feed(chunk), ed.Flush()...) {
+    fmt.Printf("%c [%d %d) conf %.2f\n", dtmf.Key(ev.Key), ev.Start, ev.End, ev.Confidence)
+}
+```
+
 ### Reading a capture
 
 `sampleio` reads a WAV/RF64 file, or a headerless stream that must be told its

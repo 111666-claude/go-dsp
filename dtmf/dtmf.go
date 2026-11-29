@@ -8,6 +8,12 @@
 // the other tones in its group, and the two groups must balance within
 // tolerance. Anything else -- silence, noise, speech, a partial digit --
 // reports NoKey rather than guessing the nearest key.
+//
+// A Decoder answers one block at a time and keeps nothing between calls. An
+// EventDecoder builds the key-press events of a whole stream on top of it: it
+// feeds a Decoder over a sliding window and merges its block answers into
+// presses with key, start and end samples and a confidence, holding a long
+// press together and splitting a repeat after a configurable release.
 package dtmf
 
 import (
@@ -160,6 +166,16 @@ func NewStandardDecoder[T dsp.Float](sampleRate float64, blockSize int) (*Decode
 // It panics on a block of the wrong length: a short one would be tapered by
 // the wrong part of the window, and a long one silently ignores its tail.
 func (d *Decoder[T]) Feed(src []T) (key int, power float64) {
+	key, power, _ = d.feed(src)
+	return key, power
+}
+
+// feed is Feed with a third answer, the block's confidence: the energy the two
+// winning bins carry as a fraction of what a perfectly clean two-tone block at
+// the same total energy would put there. It runs from zero for silence toward
+// one for a clean digit, so an EventDecoder can average it over the blocks of
+// a press. It is zero on every rejected block.
+func (d *Decoder[T]) feed(src []T) (key int, power, confidence float64) {
 	if len(src) != d.blockSize {
 		panic("dtmf: Feed needs exactly " + strconv.Itoa(d.blockSize) + " src, got " + strconv.Itoa(len(src)))
 	}
@@ -171,7 +187,7 @@ func (d *Decoder[T]) Feed(src []T) (key int, power float64) {
 		energy += float64(v) * float64(v)
 	}
 	if energy <= 0 {
-		return NoKey, 0
+		return NoKey, 0, 0
 	}
 
 	d.lowFreq.Reset()
@@ -191,9 +207,12 @@ func (d *Decoder[T]) Feed(src []T) (key int, power float64) {
 	case rowRunnerUp*relativePeak > rowPower || colRunnerUp*relativePeak > colPower:
 	case colPower > rowPower*maxHighOverLow || rowPower > colPower*maxLowOverHigh:
 	default:
-		return row*d.nHigh + col, min(rowPower, colPower)
+		// A clean two-tone block puts toneGain of its energy into the two
+		// winning bins in total; the fraction observed is the confidence.
+		confidence = (rowPower + colPower) / (energy * d.toneGain)
+		return row*d.nHigh + col, min(rowPower, colPower), min(confidence, 1)
 	}
-	return NoKey, 0
+	return NoKey, 0, 0
 }
 
 // argmax returns the index of the largest value in val, that value, and the
