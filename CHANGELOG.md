@@ -42,6 +42,11 @@ Go 1.27.
   encoding rounds to nearest even, clips and encodes NaN as zero.
 - `ax25`: AX.25/HDLC frame decoding and the CRC-16/X-25 frame check.
 - `dtmf`: DTMF decoding.
+- `fingerprint`: spectral-landmark audio fingerprints. `Analyze` extracts
+  time- and frequency-ordered peak pairs from mono PCM, with caller-set
+  frequency bands, frame, hop, peak count, floor and pair time range; `Match`
+  reports the number of agreeing pairs, the best time offset and a confidence,
+  and is unaffected by an overall gain or a leading silence on either side.
 - `firpm`: Parks-McClellan equiripple FIR design.
 - `sampleio`: reading WAV, RF64 and headerless captures, including rtl-sdr
   `cu8`, as normalized samples. `Reader.ReadSamples` and `ReadPlanar` are

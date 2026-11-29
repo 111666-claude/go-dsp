@@ -22,6 +22,7 @@ Paths are relative to the module, `samuelks.com/dsp`, whose root is package
 | `pcm` | The sample codec: `Format` names an encoding (`U8`, `I16LE`, `F32BE`, ...), and `Decode` and `Encode` move between bytes and full-scale samples of any width, real or interleaved complex. |
 | `ax25` | AX.25/HDLC frame decoding plus CRC-16/X-25 `FCS`/`CheckFCS`. |
 | `dtmf` | DTMF decoding built on Goertzel. |
+| `fingerprint` | Spectral-landmark audio fingerprints: extract time-ordered peak pairs from mono PCM, and match two recordings by the time offset their pairs agree on, independent of gain and leading silence. |
 | `sampleio` | Reading WAV/RF64 audio and headerless I/Q captures, handing over scale-normalized samples. |
 | `firpm` | Parks-McClellan (Remez exchange) linear-phase FIR design. |
 | `analysis` | Measuring filters (frequency response, impulse, step, tone spectrum, sweep) and recordings (PSD, spectrogram, level, histogram, statistics, tone tracking) as single-pass builders. |
@@ -136,6 +137,31 @@ if key != dtmf.NoKey {
     fmt.Printf("%c", dtmf.Key(key))
 }
 ```
+
+### Audio fingerprinting
+
+`fingerprint` reduces a mono recording to its spectral landmarks: the strongest
+local maxima in each frame's spectrum, paired across time by frequency and a
+frame gap. Only those go into the hash, so a prompt at half the gain or with
+leading silence added produces the same pairs; `Match` votes every query pair's
+offset against the reference and reports the count, the offset and a
+confidence.
+
+```go
+q, err := fingerprint.Analyze(queryPCM, fingerprint.Options{
+    Rate:  8000,
+    Bands: fingerprint.Bands{Low: 300, High: 3000}, // also the zero value
+    MaxDt: 0.5,                                     // pair gap, seconds
+    PairsPerPeak: 4,
+})
+r, err := fingerprint.Analyze(libraryPCM, fingerprint.Options{Rate: 8000})
+res := fingerprint.Match(q, r)
+// res.Matched, res.Matches, res.Offset (seconds), res.Confidence
+```
+
+The frame length, hop, peak count and floor are all options; a recording
+shorter than one frame, or silence, yields an empty fingerprint rather than an
+error.
 
 ### Reading a capture
 
