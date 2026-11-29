@@ -47,7 +47,10 @@ Go 1.27.
 - `analysis`: measuring a `dsp.Processor[float64, float64]` at a given input
   rate, exactly from its transfer function where it has a real one, and
   analyzing recordings in one pass. `Adapt` measures a filter at any sample
-  width and forwards `RealCoefficients` and `Ratio`.
+  width and forwards `RealCoefficients` and `Ratio`. `SpectralEnvelopeOf`
+  returns a cepstrally smoothed magnitude envelope with stable local peaks,
+  which separates a voiced frame's formants from its harmonics where an FFT
+  peak list cannot.
 - `plot`: charts over `analysis` results, written as SVG or PNG with no
   dependencies outside the standard library.
 - `cmd/dspviz`: one command line over both analyses, with `filter` and

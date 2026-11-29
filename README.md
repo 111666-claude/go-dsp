@@ -24,7 +24,7 @@ Paths are relative to the module, `samuelks.com/dsp`, whose root is package
 | `dtmf` | DTMF decoding built on Goertzel. |
 | `sampleio` | Reading WAV/RF64 audio and headerless I/Q captures, handing over scale-normalized samples. |
 | `firpm` | Parks-McClellan (Remez exchange) linear-phase FIR design. |
-| `analysis` | Measuring filters (frequency response, impulse, step, tone spectrum, sweep) and recordings (PSD, spectrogram, level, histogram, statistics, tone tracking) as single-pass builders. |
+| `analysis` | Measuring filters (frequency response, impulse, step, tone spectrum, sweep, spectral envelope) and recordings (PSD, spectrogram, level, histogram, statistics, tone tracking) as single-pass builders. |
 | `plot` | Charts over `analysis` results: axes, palettes, stdlib-only SVG and PNG. |
 | `cmd/dspviz` | Command line over both: `dspviz filter` measures and draws a filter, with a local interactive page; `dspviz signal` measures and draws a recording (spectrogram, spectrum, waveform, level, histogram, tones, stats). |
 
