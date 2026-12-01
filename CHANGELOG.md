@@ -46,6 +46,16 @@ Go 1.27.
   `OutputLen` is an upper bound and `Process` returns the count written.
 - `dsp.RootRaisedCosineFIR` (unit energy) and `dsp.RaisedCosineFIR` (peak 1,
   zero at the other symbol instants): pulse-shaping and matched filter taps.
+- `dsp.Declick` and `dsp.Declicker`: detect short click/pop runs in mono or
+  multi-channel planar PCM and repair only the confirmed intervals by linear
+  interpolation between finite anchors. Detection uses a two-sided prediction
+  residual against the median local step size with an absolute floor, so
+  steps and drum attacks are preserved; runs over `MaxRun`, edge runs without
+  two anchors and non-finite material that cannot be interpolated are reported
+  with `Repaired` false and left byte-untouched. The streaming `Declicker`
+  holds `Context` frames of history and lookahead, so its output and reported
+  intervals are identical to a whole-signal pass whatever the block sizes,
+  including clicks straddling a block boundary.
 - `dsp.PowerSquelch`: passes a signal while its average power is above a
   threshold in dBFS, with hysteresis, and writes zeros otherwise.
 - `dsp.DCFilter`: a one-pole DC blocker over real or complex samples, set by

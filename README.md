@@ -111,6 +111,27 @@ peak := dsp.VMax(src)
 dsp.VMulReal(iq, iq, window) // real window over complex samples
 ```
 
+### Click and pop repair
+
+`Declick` finds short anomalous runs in mono or multi-channel planar PCM and
+interpolates only the confirmed clicks, leaving steps and drum attacks alone.
+Each returned `ClickInterval` says whether it was repaired; an interval that
+cannot be repaired reliably (too long, no two finite anchors, a real step) is
+reported with `Repaired` false and its samples are untouched.
+
+```go
+events, err := dsp.Declick([][]float32{out}, [][]float32{in}, dsp.DefaultDeclickConfig())
+for _, ev := range events {
+    fmt.Println(ev.Start, ev.End, ev.Repaired)
+}
+```
+
+`Declicker` streams the same result block by block. It keeps `Context` frames
+of lookahead, so a click straddling a block boundary is repaired in one piece
+and the output is identical to a whole-signal pass at every block size;
+`Flush` releases the tail and `Events` reads the intervals seen since last
+time, in absolute frame positions.
+
 ### Fractional positions
 
 `InterpLinear`, `InterpHermite4p3o`, `InterpOptimal2x4p4o` and
