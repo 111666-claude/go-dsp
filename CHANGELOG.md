@@ -34,6 +34,17 @@ Go 1.27.
   decay time constants and a gain cap.
 - `dsp.PowerSquelch`: passes a signal while its average power is above a
   threshold in dBFS, with hysteresis, and writes zeros otherwise.
+- `dsp.LookaheadLimiter` and `dsp.Limiter`: a block-runnable lookahead peak
+  limiter given a linear ceiling, a lookahead in frames and a release time
+  constant. The gain ramps smoothly down over the lookahead lead to land on the
+  loudest frame and recovers with an exponential release; the stored output
+  never exceeds the ceiling (with rounding headroom and a final multiplicative
+  guard), and quiet material returns to exact unity gain. `LookaheadLimiter`
+  works on planar `[][]T` channels with one gain shared across channels;
+  `Limiter` is the mono `Processor[T, T]` facade, and `Limit` processes a
+  whole planar buffer. All three are bit-identical across block sizes after
+  `Flush` drains the delayed tail; zero lookahead, non-finite samples and
+  invalid configs are handled or reported deterministically.
 - `dsp.DCFilter`: a one-pole DC blocker over real or complex samples, set by
   its -3 dB cutoff in cycles per sample (up to `MaxDCFilterCutoff`). Its state
   is float64 at every width, and `SetCutoff` retunes it without a reset.
