@@ -26,7 +26,7 @@ Paths are relative to the module, `samuelks.com/dsp`, whose root is package
 | `sampleio` | Reading and writing WAV/RF64 audio, G.711 included, and headerless I/Q captures as full-scale samples. |
 | `riff` | The RIFF container under WAV: a chunk reader and writer, with streaming sizes and nested `LIST` chunks. |
 | `firpm` | Parks-McClellan (Remez exchange) linear-phase FIR design. |
-| `analysis` | Measuring filters (frequency response, impulse, step, tone spectrum, sweep) and recordings (PSD, spectrogram, level, histogram, statistics, tone tracking) as single-pass builders. |
+| `analysis` | Measuring filters (frequency response, impulse, step, tone spectrum, sweep) and recordings (PSD, spectrogram, level, histogram, statistics, tone tracking) as single-pass builders; bounded-range signed delay estimation and overlap cropping for two PCM channels that may differ in gain or polarity (`EstimateDelay`, `AlignDelay`). |
 | `plot` | Charts over `analysis` results: axes, palettes, stdlib-only SVG and PNG. |
 | `cmd/dspviz` | Command line over both: `dspviz filter` measures and draws a filter, with a local interactive page; `dspviz signal` measures and draws a recording (spectrogram, spectrum, waveform, level, histogram, tones, stats). |
 

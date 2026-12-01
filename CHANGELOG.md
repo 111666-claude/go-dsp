@@ -76,7 +76,18 @@ Go 1.27.
 - `analysis`: measuring a `dsp.Processor[float64, float64]` at a given input
   rate, exactly from its transfer function where it has a real one, and
   analyzing recordings in one pass. `Adapt` measures a filter at any sample
-  width and forwards `RealCoefficients` and `Ratio`.
+  width and forwards `RealCoefficients` and `Ratio`. `EstimateDelay` searches
+  a bounded signed lag range between two PCM channels with a gain- and
+  polarity-invariant centered correlation, returning the signed offset
+  (`Offset`, positive when B is right-shifted relative to A), `Confidence`,
+  `Polarity`, `Gain` and the exact `Overlap` intervals to crop for sample
+  alignment; the search judges each lag only on its true overlap, so padded
+  and non-overlapping ends never count as signal. Silence or DC-only input,
+  the tied peaks of periodic material, a weak match, a peak on the search
+  bound, material below the minimum overlap and non-finite samples are all
+  reported explicitly through `DelayEstimate.Status`/`Reliable` or the
+  `ErrDelay*` sentinel errors. `AlignDelay` is the one-call estimate-and-crop
+  entry.
 - `plot`: charts over `analysis` results, written as SVG or PNG with no
   dependencies outside the standard library.
 - `cmd/dspviz`: one command line over both analyses, with `filter` and
