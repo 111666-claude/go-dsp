@@ -46,6 +46,16 @@ Go 1.27.
   `OutputLen` is an upper bound and `Process` returns the count written.
 - `dsp.RootRaisedCosineFIR` (unit energy) and `dsp.RaisedCosineFIR` (peak 1,
   zero at the other symbol instants): pulse-shaping and matched filter taps.
+- `dsp.MinimumPhaseTaps`: converts real FIR taps to same-length minimum-phase
+  taps by reflecting zeros outside the unit circle to their reciprocals (a
+  Durand-Kerner root solve with multiplicity-aware polishing, a cepstral FFT
+  factorization as fallback, and a dense-grid response check on every result).
+  The magnitude response and DC gain are preserved while a symmetric kernel's
+  energy time-centroid moves toward the first tap and its delay shrinks.
+  Empty, non-finite and all-zero inputs return an error, and a factor that
+  cannot be verified against the original response is rejected rather than
+  returned; the result is ready for `NewFIRFilter`. `MinimumPhase`,
+  `MinPhaseTaps` and `MinimumPhaseFIR` are aliases.
 - `dsp.PowerSquelch`: passes a signal while its average power is above a
   threshold in dBFS, with hysteresis, and writes zeros otherwise.
 - `dsp.DCFilter`: a one-pole DC blocker over real or complex samples, set by
