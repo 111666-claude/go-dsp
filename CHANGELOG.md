@@ -42,6 +42,24 @@ Go 1.27.
 - `dsp.DCFilter`: a one-pole DC blocker over real or complex samples, set by
   its -3 dB cutoff in cycles per sample (up to `MaxDCFilterCutoff`). Its state
   is float64 at every width, and `SetCutoff` retunes it without a reset.
+- `dsp.EstimateNoiseProfile`, `dsp.Denoise`, `dsp.DenoiseProfile` and
+  `dsp.SpectralDenoiser`: spectral noise reduction for mono PCM from an
+  independent noise clip. The clip is framed with the same power-of-two FFT
+  geometry the reducer uses and its per-bin mean power becomes a
+  `NoiseProfile`; the reducer applies a bounded spectral-subtraction gain
+  (margin and over-subtraction, one-pole gain smoothing with
+  transient-following attack, and a `MaxAttenuationDB` floor so suppression is
+  bounded and never amplifies), reconstructed with normalized weighted
+  overlap-add. Output length equals input length and the streaming
+  `SpectralDenoiser` (`Process`/`Flush`, `OutputLen`/`FlushLen`, `Reset`)
+  produces the identical samples for any block split, including one-sample
+  blocks and boundaries crossing frames. Empty or sub-frame training clips,
+  non-finite samples, bad rates and geometry and invalid gain settings fail
+  with an error (or a panic from the error-less `Process`); a silent signal
+  returns silence and a zero-floor profile passes the signal through. The
+  default frame is about 40 ms at the given rate with a Kaiser beta-8 window
+  and 50% hop; fixed frame/hop/window and all gain knobs are configurable.
+  The existing FFT and `analysis` STFT code is unchanged.
 - `riff`: a reader and writer for RIFF containers, formerly the
   `samuelks.com/wave/riff` package. The reader also accepts an RF64 header
   (`Reader.RF64`) and can disregard a wrong container size

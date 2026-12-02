@@ -189,6 +189,44 @@ if key != dtmf.NoKey {
 }
 ```
 
+### Spectral noise reduction
+
+A short clip of the noise bed (for example a few seconds of air conditioner
+with no speech) estimates the per-bin floor; `dsp.Denoise` then cleans a
+mono recording against that profile. The gain is a bounded spectral
+subtraction: each bin is cut according to how far its power is above the
+measured floor, never below the `MaxAttenuationDB` floor and never amplified,
+and the signal is reconstructed with normalized overlap-add so the output has
+the same length as the input.
+
+```go
+cfg := dsp.NoiseReduceConfig{} // ~40 ms frame at the rate, Kaiser window, 50% hop
+clean, err := dsp.Denoise[float64](recording, noiseClip, 48000, cfg)
+```
+
+To reuse one noise profile across many recordings, estimate it once and build
+a streaming `SpectralDenoiser`:
+
+```go
+profile, err := dsp.EstimateNoiseProfile[float64](noiseClip, 48000, cfg)
+den, err := dsp.NewSpectralDenoiser[float64](profile, dsp.DefaultNoiseGainConfig())
+
+var out []float64
+for _, block := range blocks { // any block sizes, including one sample
+    dst := make([]float64, den.OutputLen(len(block)))
+    n := den.Process(dst, block)
+    out = append(out, dst[:n]...)
+}
+tail := make([]float64, den.FlushLen())
+out = append(out, tail[:den.Flush(tail)]...) // len(out) == len(recording)
+```
+
+The frame grid is anchored at the first sample of the stream, so feeding the
+recording whole or in arbitrary blocks produces the identical samples, with
+no seam at block boundaries. Empty or sub-frame training clips, non-finite
+samples and invalid settings are errors; a silent recording comes back
+silent.
+
 ### Reading a capture
 
 `sampleio` reads a WAV/RF64 file, or a headerless stream that must be told its

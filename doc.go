@@ -3,7 +3,9 @@
 // decimators, an oscillator and mixer, fixed-size FFT, Goertzel tone
 // detection, sliding DFT,
 // transfer-function evaluation, window functions, windowed-sinc FIR design,
-// FIR interpolation and fractional-position interpolation.
+// FIR interpolation and fractional-position interpolation, and spectral noise
+// reduction from an independently estimated noise profile (Denoise,
+// SpectralDenoiser).
 //
 // Functions are generic over the sample width (float32 | float64, and the
 // complex families); elementwise binary operations are three-operand
